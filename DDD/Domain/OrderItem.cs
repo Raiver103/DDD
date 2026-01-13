@@ -11,7 +11,7 @@ namespace DDD.Domain
 
         public OrderItem(string productName, Money price, int quantity)
         {
-            if (quantity <= 0) throw new ArgumentException("Количество должно быть > 0");
+            if (quantity <= 0) throw new ArgumentException("Quantity must be > 0");
 
             Id = Guid.NewGuid();
             ProductName = productName;

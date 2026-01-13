@@ -24,7 +24,7 @@ namespace DDD.Domain
         public void AddItem(string productName, decimal price, string currency, int quantity)
         {
             if (Status != OrderStatus.New)
-                throw new InvalidOperationException("Нельзя менять заказ, если он уже оплачен.");
+                throw new InvalidOperationException("You cannot change an order if it has already been paid for.");
 
             var money = new Money(price, currency);
 
@@ -32,7 +32,7 @@ namespace DDD.Domain
             if (existingItem != null)
             {
                 if (existingItem.Price.Currency != currency)
-                    throw new Exception("Валюта товара не совпадает!");
+                    throw new Exception("The product currency does not match!");
 
                 existingItem.AddQuantity(quantity);
             }
@@ -58,7 +58,7 @@ namespace DDD.Domain
 
         public void Pay()
         {
-            if (_items.Count == 0) throw new InvalidOperationException("Нельзя оплатить пустой заказ");
+            if (_items.Count == 0) throw new InvalidOperationException("You cannot pay for an empty order");
             Status = OrderStatus.Paid;
         }
     }
