@@ -9,7 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
-    .WriteTo.Seq("http://localhost:5341") // Адрес Seq
+    .WriteTo.Seq("http://localhost:5341") // Seq
     .CreateLogger();
 
 builder.Host.UseSerilog();

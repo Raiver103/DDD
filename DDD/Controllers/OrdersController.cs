@@ -1,9 +1,12 @@
 ﻿using DDD.Domain;
+using DDD.Domain.ValueObjects;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DDD.Controllers
 {
-    public record CreateOrderRequest(string ItemName);
+    public record AddressDto(string City, string Street, string Zip);
+    public record CreateOrderDto(Guid CustomerId, AddressDto Address);
+    public record AddItemDto(string Product, decimal Price, string Currency, int Quantity);
 
     [ApiController]
     [Route("api/[controller]")]
@@ -11,47 +14,33 @@ namespace DDD.Controllers
     {
         private readonly IOrderRepository _repository;
 
-        // Конструктор получает репозиторий через DI
-        public OrdersController(IOrderRepository repository)
-        {
-            _repository = repository;
-        }
+        public OrdersController(IOrderRepository repository) => _repository = repository;
 
         [HttpPost]
-        public IActionResult Create([FromBody] CreateOrderRequest request)
+        public IActionResult Create([FromBody] CreateOrderDto dto)
         {
-            // 1. Создаем
-            var order = new Order();
+            var address = new Address(dto.Address.City, dto.Address.Street, dto.Address.Zip);
+            var order = new Order(dto.CustomerId, address);
 
-            // 2. Меняем через бизнес-методы
-            order.AddItem(request.ItemName);
-
-            // 3. Сохраняем
             _repository.Save(order);
-
-            return Ok(new { order.Id, Message = "Заказ создан" });
+            return Ok(new { order.Id, Status = "Created" });
         }
 
-        [HttpPost("{id}/confirm")]
-        public IActionResult Confirm(Guid id)
+        [HttpPost("{id}/items")]
+        public IActionResult AddItem(Guid id, [FromBody] AddItemDto dto)
         {
-            // 1. Грузим
             var order = _repository.GetById(id);
-            if (order == null) return NotFound("Заказ не найден");
+            if (order == null) return NotFound();
 
             try
             {
-                // 2. Действие
-                order.Confirm();
-
-                // 3. Сохраняем изменения
+                order.AddItem(dto.Product, dto.Price, dto.Currency, dto.Quantity);
                 _repository.Save(order);
-
-                return Ok(new { order.Id, order.IsConfirmed, order.Items });
+                return Ok(new { order.Id, Total = order.GetTotal() });
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Например, если заказ пустой
+                return BadRequest(ex.Message);
             }
         }
 
@@ -59,7 +48,16 @@ namespace DDD.Controllers
         public IActionResult Get(Guid id)
         {
             var order = _repository.GetById(id);
-            return order != null ? Ok(order) : NotFound();
+            if (order == null) return NotFound();
+
+            return Ok(new
+            {
+                order.Id,
+                order.Status,
+                order.ShippingAddress,
+                Items = order.Items,
+                Total = order.GetTotal()
+            });
         }
     }
 }

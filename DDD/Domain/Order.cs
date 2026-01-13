@@ -1,32 +1,65 @@
-﻿namespace DDD.Domain
+﻿using DDD.Domain.ValueObjects;
+
+namespace DDD.Domain
 {
     public class Order
     {
-        public Guid Id { get; private set; }
-        public List<string> Items { get; private set; } = new(); // Упростим до строк для скорости
-        public bool IsConfirmed { get; private set; }
+        public Guid Id { get; }
+        public Guid CustomerId { get; } 
+        public Address ShippingAddress { get; private set; }
+        public OrderStatus Status { get; private set; }
 
-        public Order()
+        private readonly List<OrderItem> _items = new();
+        public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
+
+        public Order(Guid customerId, Address address)
         {
             Id = Guid.NewGuid();
+            CustomerId = customerId;
+            ShippingAddress = address;
+            Status = OrderStatus.New;
         }
 
-        // Бизнес-действие: Добавить товар
-        public void AddItem(string item)
-        {
-            if (IsConfirmed)
-                throw new InvalidOperationException("Нельзя менять подтвержденный заказ!");
 
-            Items.Add(item);
+        public void AddItem(string productName, decimal price, string currency, int quantity)
+        {
+            if (Status != OrderStatus.New)
+                throw new InvalidOperationException("Нельзя менять заказ, если он уже оплачен.");
+
+            var money = new Money(price, currency);
+
+            var existingItem = _items.FirstOrDefault(i => i.ProductName == productName);
+            if (existingItem != null)
+            {
+                if (existingItem.Price.Currency != currency)
+                    throw new Exception("Валюта товара не совпадает!");
+
+                existingItem.AddQuantity(quantity);
+            }
+            else
+            {
+                _items.Add(new OrderItem(productName, money, quantity));
+            }
         }
 
-        // Бизнес-действие: Подтвердить заказ
-        public void Confirm()
+        public Money GetTotal()
         {
-            if (Items.Count == 0)
-                throw new InvalidOperationException("Пустой заказ нельзя подтвердить!");
+            if (_items.Count == 0) return Money.Zero("RUB");
 
-            IsConfirmed = true;
+            var currency = _items.First().Price.Currency;
+            var total = Money.Zero(currency);
+
+            foreach (var item in _items)
+            {
+                total += item.CalculateTotal(); 
+            }
+            return total;
+        }
+
+        public void Pay()
+        {
+            if (_items.Count == 0) throw new InvalidOperationException("Нельзя оплатить пустой заказ");
+            Status = OrderStatus.Paid;
         }
     }
 }

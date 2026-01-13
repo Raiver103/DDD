@@ -4,7 +4,6 @@ namespace DDD.Infrastructure
 {
     public class InMemoryOrderRepository : IOrderRepository
     {
-        // static важен! Чтобы лист не очищался при каждом новом запросе к API
         private static readonly List<Order> _store = new();
 
         public void Save(Order order)
