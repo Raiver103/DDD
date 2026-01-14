@@ -19,6 +19,8 @@ namespace DDD.Domain
             Quantity = quantity;
         }
 
+        protected OrderItem() { }
+
         public void AddQuantity(int amount)
         {
             Quantity += amount;

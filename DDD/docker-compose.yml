@@ -1,20 +1,17 @@
-﻿services:
-  # 1. JAEGER
+﻿services: 
   jaeger:
     image: jaegertracing/all-in-one:latest
     ports:
       - "16686:16686" # UI
       - "4317:4317"   # OTLP gRPC
-
-  # 2. PROMETHEUS
+       
   prometheus:
     image: prom/prometheus:latest
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
       - "9090:9090"
-
-  # 3. GRAFANA
+       
   grafana:
     image: grafana/grafana:latest
     environment:
@@ -22,4 +19,18 @@
     ports:
       - "3000:3000"
     depends_on:
-      - prometheus
+      - prometheus 
+
+  postgres:
+      image: postgres:16
+      environment:
+        - POSTGRES_USER=admin
+        - POSTGRES_PASSWORD=admin
+        - POSTGRES_DB=orders_db
+      ports:
+        - "5433:5432"
+      volumes:
+        - postgres_data:/var/lib/postgresql/data
+ 
+volumes:
+  postgres_data:

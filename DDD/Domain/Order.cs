@@ -20,6 +20,7 @@ namespace DDD.Domain
             Status = OrderStatus.New;
         }
 
+        protected Order() { }
 
         public void AddItem(string productName, decimal price, string currency, int quantity)
         {

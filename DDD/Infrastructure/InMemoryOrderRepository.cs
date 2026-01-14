@@ -2,23 +2,23 @@
 
 namespace DDD.Infrastructure
 {
-    public class InMemoryOrderRepository : IOrderRepository
-    {
-        private static readonly List<Order> _store = new();
+    //public class InMemoryOrderRepository : IOrderRepository
+    //{
+    //    private static readonly List<Order> _store = new();
 
-        public void Save(Order order)
-        {
-            var existing = _store.FirstOrDefault(x => x.Id == order.Id);
-            if (existing != null)
-            {
-                _store.Remove(existing);
-            }
-            _store.Add(order);
-        }
+    //    public void Save(Order order)
+    //    {
+    //        var existing = _store.FirstOrDefault(x => x.Id == order.Id);
+    //        if (existing != null)
+    //        {
+    //            _store.Remove(existing);
+    //        }
+    //        _store.Add(order);
+    //    }
 
-        public Order? GetById(Guid id)
-        {
-            return _store.FirstOrDefault(x => x.Id == id);
-        }
-    }
+    //    public Order? GetById(Guid id)
+    //    {
+    //        return _store.FirstOrDefault(x => x.Id == id);
+    //    }
+    //}
 }
